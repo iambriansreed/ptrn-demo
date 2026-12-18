@@ -23,6 +23,7 @@
     },
     "devDependencies": {
         "@ptrn/mcp": "file:vendor/ptrn-mcp-0.0.1.tgz",
+        "@types/node": "^24.19.5",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.1",
