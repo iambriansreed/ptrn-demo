@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "ptrn": {
+            "command": "npx",
+            "args": ["-y", "@ptrn/mcp"]
+        }
+    }
+}

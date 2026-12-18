@@ -1,0 +1,112 @@
+/*
+ * Only the page shell lives here: the components style themselves. Every value is a ptrn token, so each theme and its
+ * dark version apply without another rule.
+ */
+
+body {
+    margin: 0;
+}
+
+.shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.shell-header {
+    position: sticky;
+    top: 0;
+    /* ptrn's navigation bar layer: above page content (switch inputs sit at 2), below menus, dialogs and the scrim. */
+    z-index: var(--z-index-navbar);
+    border-bottom: 1px solid var(--theme-color-base-lighter);
+    background-color: var(--theme-page-background-color);
+}
+
+.shell-bar,
+.shell-main,
+.shell-footer {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: var(--theme-site-margins-width);
+}
+
+.shell-bar {
+    padding-block: var(--usa-spacing-2);
+}
+
+/* main and the form's step heading take focus from script only (tabindex -1), never from the keyboard, so they show
+   no focus ring. Every control keeps its own. */
+.shell-main {
+    flex: 1;
+    padding-block: var(--usa-spacing-5);
+    outline: none;
+}
+
+.shell-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--usa-spacing-2);
+    align-items: center;
+    justify-content: space-between;
+    padding-block: var(--usa-spacing-3);
+    border-top: 1px solid var(--theme-color-base-lighter);
+}
+
+.brand-mark {
+    display: inline-flex;
+    width: var(--usa-spacing-4);
+    color: var(--theme-color-primary-medium);
+}
+
+.nav-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/*
+ * The data-ptrn attribute matches Link's own selector, so this rule wins on specificity rather than on load order
+ * (StylesProvider injects the library's styles after this file). The weight is a number because the
+ * --theme-font-weight-* tokens hold Figma style names ("bold"), which are not valid CSS weights.
+ */
+.nav-list [data-ptrn='link'][aria-current='page'] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: var(--usa-spacing-05);
+}
+
+.step-heading {
+    margin: 0;
+    outline: none;
+}
+
+.summary {
+    display: grid;
+    gap: var(--usa-spacing-2);
+    margin: 0;
+}
+
+.summary div {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) 1fr;
+    gap: var(--usa-spacing-2);
+}
+
+.summary dd {
+    margin: 0;
+}
+
+@media (width <= 40rem) {
+    .shell-bar,
+    .shell-main,
+    .shell-footer {
+        padding-inline: var(--theme-site-margins-mobile-width);
+    }
+
+    .summary div {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}
