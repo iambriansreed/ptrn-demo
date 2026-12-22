@@ -3,55 +3,71 @@ import { SvgLightbulbOutline } from '@ptrn/icons/LightbulbOutline';
 import { SvgPark } from '@ptrn/icons/Park';
 import { Button } from '@ptrn/react/Button';
 import { Flex } from '@ptrn/react/Flex';
-import { Link } from '@ptrn/react/Link';
+import { MenuLanguage } from '@ptrn/react/MenuLanguage';
+import { NavigationTop } from '@ptrn/react/NavigationTop';
 import { isDarkTheme, withDarkMode } from '@ptrn/react/utils/uiContext';
 
-import { HREF, type Route } from '../route';
+import { useNotify } from '../notify';
+import { HELP_TOPICS } from '../pages/Help';
+import { href, navigate, type Route } from '../route';
 import { useTheme } from '../theme';
-
-const NAV: { route: Route; label: string }[] = [
-    { route: 'requests', label: 'Requests' },
-    { route: 'new', label: 'New request' },
-    { route: 'settings', label: 'Settings' },
-];
 
 export function AppHeader({ route }: { route: Route }) {
     const [theme, setTheme] = useTheme();
+    const notify = useNotify();
     const dark = isDarkTheme(theme);
+    const on = (...pages: Route['page'][]) => pages.includes(route.page);
 
     return (
         <header className="shell-header">
-            <Flex align="center" justify="space-between" gap="16" wrap="wrap" className="shell-bar">
-                <Flex align="center" gap="8">
+            <Flex justify="flex-end" align="center" gap="8" className="shell-utility">
+                <MenuLanguage
+                    variant="tertiary"
+                    languages={[
+                        { label: 'English', lang: 'en', current: true },
+                        { label: 'Español', lang: 'es' },
+                        { label: 'Tiếng Việt', lang: 'vi' },
+                    ]}
+                    onChange={(_lang, _item, event) => {
+                        event?.preventDefault();
+                        notify('Translations are not part of the demo.');
+                    }}
+                />
+                <Button
+                    label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+                    icon={dark ? <SvgLightbulbOutline /> : <SvgLightbulb />}
+                    iconOnly
+                    variant="tertiary"
+                    onClick={() => setTheme(withDarkMode(theme, !dark))}
+                />
+            </Flex>
+            <NavigationTop
+                title="Permit Center"
+                href={href('requests')}
+                logo={
                     <span className="brand-mark" aria-hidden="true">
                         <SvgPark />
                     </span>
-                    <Link href={HREF.requests} label="Permit Center" size="large" variant="subtle" />
-                </Flex>
-                <Flex align="center" gap="16" wrap="wrap">
-                    <nav aria-label="Main">
-                        <Flex as="ul" gap="16" className="nav-list">
-                            {NAV.map((item) => (
-                                <li key={item.route}>
-                                    <Link
-                                        href={HREF[item.route]}
-                                        label={item.label}
-                                        variant="subtle"
-                                        aria-current={item.route === route ? 'page' : undefined}
-                                    />
-                                </li>
-                            ))}
-                        </Flex>
-                    </nav>
-                    <Button
-                        label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-                        icon={dark ? <SvgLightbulbOutline /> : <SvgLightbulb />}
-                        iconOnly
-                        variant="tertiary"
-                        onClick={() => setTheme(withDarkMode(theme, !dark))}
-                    />
-                </Flex>
-            </Flex>
+                }
+                items={[
+                    { label: 'Requests', href: href('requests'), current: on('requests', 'request') },
+                    { label: 'New request', href: href('new'), current: on('new') },
+                    { label: 'Parks', href: href('parks'), current: on('parks') },
+                    {
+                        label: 'Help',
+                        current: on('help'),
+                        items: HELP_TOPICS.map((topic) => ({
+                            label: topic.label,
+                            href: href('help', { topic: topic.id }),
+                        })),
+                    },
+                ]}
+                secondaryItems={[
+                    { label: 'Account', href: href('account'), current: on('account') },
+                    { label: 'Settings', href: href('settings'), current: on('settings') },
+                ]}
+                onSearch={(query) => navigate('help', { query })}
+            />
         </header>
     );
 }

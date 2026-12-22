@@ -12,22 +12,22 @@
         "preview": "vite preview",
         "typecheck": "tsc",
         "check:ptrn": "node scripts/check-ptrn.ts",
-        "ptrn:update": "node scripts/update-ptrn.ts"
+        "check:coverage": "node scripts/check-coverage.ts"
     },
     "dependencies": {
-        "@ptrn/icons": "file:vendor/ptrn-icons-0.0.1.tgz",
-        "@ptrn/react": "file:vendor/ptrn-react-0.0.1.tgz",
-        "@ptrn/styles": "file:vendor/ptrn-styles-0.0.1.tgz",
+        "@ptrn/icons": "^0.1.0",
+        "@ptrn/react": "^0.2.0",
+        "@ptrn/styles": "^0.1.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1"
     },
     "devDependencies": {
-        "@ptrn/mcp": "file:vendor/ptrn-mcp-0.0.1.tgz",
+        "@ptrn/mcp": "^0.1.1",
         "@types/node": "^24.19.5",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
-        "@vitejs/plugin-react": "^6.3.1",
-        "typescript": "^7.0.2",
-        "vite": "^8.4.3"
+        "@vitejs/plugin-react": "^6.4.0",
+        "typescript": "^7.1.2",
+        "vite": "^8.4.5"
     }
 }

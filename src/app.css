@@ -7,6 +7,15 @@ body {
     margin: 0;
 }
 
+/* Keep focused fields and in-page targets clear of the sticky header. */
+html {
+    /*
+     * Clear the sticky header (App measures it) when focus or an in-page link scrolls something into view. Keep the
+     * gap under 8px: NavigationInPage marks a section current once its heading is within scrollOffset + 8px of the top.
+     */
+    scroll-padding-top: calc(var(--shell-header-height, var(--usa-spacing-0)) + var(--usa-spacing-05));
+}
+
 .shell {
     display: flex;
     flex-direction: column;
@@ -22,9 +31,8 @@ body {
     background-color: var(--theme-page-background-color);
 }
 
-.shell-bar,
 .shell-main,
-.shell-footer {
+.shell-utility {
     box-sizing: border-box;
     width: 100%;
     max-width: 72rem;
@@ -32,8 +40,9 @@ body {
     padding-inline: var(--theme-site-margins-width);
 }
 
-.shell-bar {
-    padding-block: var(--usa-spacing-2);
+/* The language menu and theme button sit in a thin row above the navigation bar. */
+.shell-utility {
+    padding-block: var(--usa-spacing-05);
 }
 
 /* main and the form's step heading take focus from script only (tabindex -1), never from the keyboard, so they show
@@ -44,37 +53,15 @@ body {
     outline: none;
 }
 
-.shell-footer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--usa-spacing-2);
-    align-items: center;
-    justify-content: space-between;
-    padding-block: var(--usa-spacing-3);
-    border-top: 1px solid var(--theme-color-base-lighter);
-}
-
 .brand-mark {
     display: inline-flex;
     width: var(--usa-spacing-4);
     color: var(--theme-color-primary-medium);
 }
 
-.nav-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-/*
- * The data-ptrn attribute matches Link's own selector, so this rule wins on specificity rather than on load order
- * (StylesProvider injects the library's styles after this file). The weight is a number because the
- * --theme-font-weight-* tokens hold Figma style names ("bold"), which are not valid CSS weights.
- */
-.nav-list [data-ptrn='link'][aria-current='page'] {
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: var(--usa-spacing-05);
+/* The bottom navigation is for phones only; the top navigation covers wider screens. */
+.mobile-nav {
+    display: none;
 }
 
 .step-heading {
@@ -98,11 +85,111 @@ body {
     margin: 0;
 }
 
+/* Parks: the filters beside the list, the date picker no wider than it needs. */
+.parks-layout {
+    display: grid;
+    grid-template-columns: minmax(12rem, 16rem) 1fr;
+    gap: var(--usa-spacing-4);
+    align-items: start;
+}
+
+.park-media {
+    display: grid;
+    place-items: center;
+    height: 8rem;
+    color: var(--theme-color-primary-medium);
+    background-color: var(--theme-color-primary-lightest);
+}
+
+.park-media svg {
+    width: var(--usa-spacing-6);
+    height: var(--usa-spacing-6);
+}
+
+.parks-calendar {
+    max-width: 22rem;
+}
+
+/* Help: topics on the left, the article with its in-page navigation on the right. */
+.help-layout {
+    display: grid;
+    grid-template-columns: minmax(12rem, 16rem) 1fr;
+    gap: var(--usa-spacing-5);
+    align-items: start;
+}
+
+/*
+ * NavigationInPage sets scroll-margin-top on the heading it scrolls to, which adds to the html scroll-padding-top above,
+ * so the heading lands a header's height too low and the section before it stays current. Keep only the padding.
+ */
+.help-prose h2 {
+    scroll-margin-top: 0 !important;
+}
+
+.help-side {
+    position: sticky;
+    top: calc(var(--shell-header-height, var(--usa-spacing-0)) + var(--usa-spacing-2));
+}
+
+.help-main {
+    min-width: 0;
+}
+
+.help-article {
+    display: grid;
+    grid-template-columns: 1fr minmax(10rem, 14rem);
+    gap: var(--usa-spacing-4);
+    align-items: start;
+}
+
+.help-article > :first-child {
+    order: 2;
+}
+
+.account-forms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: var(--usa-spacing-4);
+    align-items: start;
+}
+
+.option-stack {
+    display: grid;
+    gap: var(--usa-spacing-1);
+}
+
+/* The sending spinner, centered over the scrim. */
+.sending {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-index-dialog);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+}
+
 @media (width <= 40rem) {
-    .shell-bar,
     .shell-main,
-    .shell-footer {
+    .shell-utility {
         padding-inline: var(--theme-site-margins-mobile-width);
+    }
+
+    .mobile-nav {
+        display: block;
+    }
+
+    .parks-layout,
+    .help-layout,
+    .help-article {
+        grid-template-columns: 1fr;
+    }
+
+    .help-side {
+        position: static;
+    }
+
+    .help-article > :first-child {
+        order: 0;
     }
 
     .summary div {

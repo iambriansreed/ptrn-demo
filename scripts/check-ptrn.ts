@@ -27,12 +27,14 @@ for (const name of [...files, ...stylesheets]) {
         if (issue.severity === 'error') errors++;
         else warnings++;
         const where = `src/${name}:${issue.line}:${issue.column}`;
-        console.log(`${where}  ${issue.severity} ${issue.rule}: ${issue.message}${issue.fix ? `\n    fix: ${issue.fix}` : ''}`);
+        console.log(
+            `${where}  ${issue.severity} ${issue.rule}: ${issue.message}${issue.fix ? `\n    fix: ${issue.fix}` : ''}`,
+        );
     }
 }
 
 const source = file ? path.relative(process.cwd(), file) : 'the catalog built into @ptrn/mcp';
 console.log(
-    `\nChecked ${files.length} components and ${stylesheets.length} stylesheets against @ptrn/react ${catalog.meta.version} (${source}): ${errors} errors, ${warnings} warnings.`,
+    `\nChecked ${files.length} TSX files and ${stylesheets.length} stylesheets against @ptrn/react ${catalog.meta.version} (${source}): ${errors} errors, ${warnings} warnings.`,
 );
 process.exit(errors ? 1 : 0);

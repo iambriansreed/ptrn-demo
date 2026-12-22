@@ -1,13 +1,17 @@
 import { Button } from '@ptrn/react/Button';
 import { Card } from '@ptrn/react/Card';
+import { CharacterCount, characterCountHintId, isOverCharacterCount } from '@ptrn/react/CharacterCount';
+import { Field } from '@ptrn/react/Field';
 import { Flex } from '@ptrn/react/Flex';
 import { Modal } from '@ptrn/react/Modal';
 import { SelectField } from '@ptrn/react/SelectField';
 import { SwitchOption } from '@ptrn/react/SwitchOption';
+import { Textarea } from '@ptrn/react/Textarea';
 import { Txt } from '@ptrn/react/Txt';
 import { isDarkTheme, LIGHT_THEMES, lightThemeOf, type LightTheme, withDarkMode } from '@ptrn/react/utils/uiContext';
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useId, useRef, useState } from 'react';
 
+import { useNotify } from '../notify';
 import { useTheme } from '../theme';
 
 const THEME_NAMES: Record<LightTheme, string> = {
@@ -30,6 +34,10 @@ export function Settings({ requestCount, onClearRequests }: { requestCount: numb
     // to the section it was in.
     const dataSection = useRef<HTMLElement>(null);
     const deleted = useRef(false);
+    const notify = useNotify();
+    const id = useId();
+    const [weekStart, setWeekStart] = useState('sunday');
+    const [signature, setSignature] = useState<string>();
 
     return (
         <Flex direction="column" gap="32">
@@ -37,7 +45,10 @@ export function Settings({ requestCount, onClearRequests }: { requestCount: numb
                 Settings
             </Txt>
 
-            <Section title="Appearance" description="Every theme comes from @ptrn/styles, in a light and a dark version.">
+            <Section
+                title="Appearance"
+                description="Every theme comes from @ptrn/styles, in a light and a dark version."
+            >
                 <SelectField
                     label="Theme"
                     name="theme"
@@ -55,14 +66,37 @@ export function Settings({ requestCount, onClearRequests }: { requestCount: numb
                 />
             </Section>
 
-            <Section title="Notifications" description="How we tell you a request has changed.">
-                <SwitchOption
-                    name="email-updates"
-                    value="email"
-                    label="Email"
-                    checked={email}
-                    onChange={setEmail}
+            <Section title="Calendar" description="How dates are shown when you pick one.">
+                <SelectField
+                    label="Week starts on"
+                    name="week-start"
+                    native
+                    options={[
+                        { value: 'sunday', label: 'Sunday' },
+                        { value: 'monday', label: 'Monday' },
+                    ]}
+                    value={weekStart}
+                    onChange={(value) => value && setWeekStart(value)}
                 />
+            </Section>
+
+            <Section title="Email signature" description="Added to the end of every message you send a reviewer.">
+                <Field label="Signature" controlId={`${id}-signature`}>
+                    <Textarea
+                        id={`${id}-signature`}
+                        name="signature"
+                        value={signature}
+                        onChange={setSignature}
+                        aria-describedby={characterCountHintId(`${id}-signature`)}
+                        // A standalone CharacterCount does not mark its control, so say it is over the limit here.
+                        invalid={isOverCharacterCount(signature, 120)}
+                    />
+                </Field>
+                <CharacterCount id={`${id}-signature`} value={signature} maxLength={120} />
+            </Section>
+
+            <Section title="Notifications" description="How we tell you a request has changed.">
+                <SwitchOption name="email-updates" value="email" label="Email" checked={email} onChange={setEmail} />
                 <SwitchOption
                     name="text-updates"
                     value="text"
@@ -103,6 +137,7 @@ export function Settings({ requestCount, onClearRequests }: { requestCount: numb
                         deleted.current = true;
                         onClearRequests();
                         setConfirming(false);
+                        notify('Your requests were deleted.');
                     },
                 }}
                 onClose={() => setConfirming(false)}
